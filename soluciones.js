@@ -222,47 +222,91 @@ db.productos.replaceOne(
 
 // 37. Elimina un producto concreto utilizando su código.
 
+db.productos.deleteOne({codigo: "P999"})
+
 // 38. Elimina todos los productos de prueba cuyo stock sea cero.
+
+db.productos.deleteMany({stock: 0})
 
 // 39. Crea una colección temporal, inserta varios documentos
 // y vacíala sin eliminar la colección.
 
+db.temp.insertMany([
+    {nombre: "Temp 1", valor: 1},
+    {nombre: "Temp 2", valor: 2},
+    {nombre: "Temp 3", valor: 3}
+])
+
 // 40. Elimina completamente la colección temporal.
+
+db.temp.deleteMany({})
 
 // BLOQUE 6. ARRAYS Y DOCUMENTOS ANIDADOS
 // ============================================================
 
 // 41. Busca todos los productos que tengan la etiqueta `gaming`.
 
+db.productos.find({ etiquetas: "gaming"})
+
 // 42. Encuentra productos que tengan simultáneamente
 // las etiquetas `gaming` y `oficina`.
 
+db.productos.find({ etiquetas: { $all: ["gaming", "oficina"] } })
+
 // 43. Busca productos que tengan exactamente dos etiquetas.
+
+db.productos.find({ etiquetas: { $size: 2 } })
 
 // 44. Añade una etiqueta `destacado` a un producto.
 
+db.productos.updateOne({codigo: "P001", etiquetas: {$ne: "destacado"}}, {$push: {etiquetas: "destacado"}})
+
 // 45. Intenta añadir de nuevo `destacado`, evitando duplicados.
+
+db.productos.updateOne({codigo: "P001", etiquetas: {$ne: "destacado"}}, {$push: {etiquetas: "destacado"}})
 
 // 46. Elimina la etiqueta `destacado`.
 
+db.productos.updateOne({codigo: "P001"}, {$pull: {etiquetas: "destacado"}})
+
 // 47. Añade varias etiquetas en una única operación.
+
+db.productos.updateOne({codigo: "P001"}, {$push: {etiquetas: {$each: ["nuevo", "oferta", "popular"]}}})
 
 // 48. Añade al producto P001 dos valoraciones,
 // cada una con usuario y nota.
 
+db.productos.updateOne({codigo: "P001"},
+{$push: {valoraciones: {$each: [{usuario: "ana", nota: 5}, {usuario: "juan", nota: 4}]}}}
+)
+
 // 49. Busca productos con alguna valoración
 // de nota igual o superior a 4.
+
+db.productos.find({"valoraciones.nota": {$gte: 4}})
 
 // 50. Busca productos que tengan una valoración realizada
 // por `ana` con nota superior o igual a 4.
 // Ambas condiciones deben cumplirse en la misma valoración.
 
+db.productos.find({valoraciones: {$elemMatch: {usuario: "ana", nota: {$gte: 4}}}})
+
 // 51. Modifica la nota de una valoración concreta
 // dentro del array.
+
+db.productos.updateOne(
+    {codigo: "P001", "valoraciones.usuario": "ana"},
+    {$set: {"valoraciones.$.nota": 5}}
+)
 
 // 52. Incrementa en una unidad las notas de todas
 // las valoraciones de un producto de prueba,
 // sin superar el valor máximo permitido.
+
+db.productos.updateOne(
+    {codigo: "P001"},
+    {$inc: {"valoraciones.$[].nota": 1}},
+)
 
 // Bloque 7. Agregaciones (8 ejercicios)
 // ============================================================
