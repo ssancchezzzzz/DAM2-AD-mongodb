@@ -189,16 +189,33 @@ db.productos.updateMany({categoria: "CAT01"}, {$mul: {precio: 0.9}})
 // 32. Añade un campo `activo` con valor true
 // a todos los productos.
 
+db.productos.updateMany({}, {$set: {activo: true}})
+
 // 33. Cambia el nombre del campo `activo` por `disponible`.
 
+db.productos.updateMany({}, {$rename: {activo: "disponible"}})
+
 // 34. Elimina el campo `disponible` de un producto.
+
+db.productos.updateOne({codigo: "P999"}, {$unset: {disponible: ""}})
 
 // 35. Realiza una operación upsert sobre un producto
 // con código `P999`.
 // Si existe, actualízalo; si no, insértalo.
 
+db.productos.updateOne(
+    {codigo: "P999"},
+    {$set: {nombre: "Producto 999", categoria: "CAT01", precio: 100, coste: 50, stock: 10, etiquetas: ["prueba"]}},
+    {upsert: true}
+)
+
 // 36. Sustituye completamente uno de los documentos de prueba,
 // conservando su _id.
+
+db.productos.replaceOne(
+    {codigo: "P999"},
+    {codigo: "P999", nombre: "Producto 999", categoria: "CAT01", precio: 100, coste: 50, stock: 10, etiquetas: ["prueba"]}
+)
 
 // BLOQUE 5. ELIMINACIÓN
 // ============================================================
